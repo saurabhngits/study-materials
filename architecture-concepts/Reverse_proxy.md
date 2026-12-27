@@ -11,7 +11,7 @@
 
 # 1. What is a reverse proxy? <a id="reverse_proxy"></a>
 
-A **reverse proxy** is a server that sits in front of **web servers** and **forwards client** (e.g. web browser) **requests** to those web servers. Reverse proxies are typically implemented to help web server to increase it's **security**, **performance** and **reliability**
+A **reverse proxy** is a server that sits in front of **web servers** and **forwards client** (e.g. web browser) **requests** to those web servers. Reverse proxies are typically implemented to help increase the **security**, **performance** and **reliability** of web servers.
 
 <br />
 <br />
@@ -38,7 +38,7 @@ In a **standard Internet communication**, computer **A** would reach out directl
 
 - **To avoid state or institutional browsing restrictions**: As the users can connect to the proxy rather than directly to the sites they are visiting.
 
-- **To block access to certain content**: Forward proxy can enables content filtering rules that refuse to forward responses from Facebook and other social media sites back to the client computer.
+- **To block access to certain content**: A forward proxy can enable content filtering rules that refuse to forward responses from Facebook and other social media sites back to the client computer.
 
 - **To protect their identity online**: As only the IP address of the proxy server will be visible.
 
@@ -47,7 +47,7 @@ In a **standard Internet communication**, computer **A** would reach out directl
 
 # 3. How is a reverse proxy different? <a id="difference"></a>
 
-The **difference** between a forward and reverse proxy is **subtle** but **important**. A simplified way the difference would be to say that a **forward proxy** sits in front of a client and ensures that **no origin server ever communicates directly with that specific client**. On the other hand, a **reverse proxy** sits in front of an origin server and ensures that **no client ever communicates directly with that origin server**.
+The **difference** between a forward and reverse proxy is **subtle** but **important**. A simplified way to explain the difference would be to say that a **forward proxy** sits in front of a client and ensures that **no origin server ever communicates directly with that specific client**. On the other hand, a **reverse proxy** sits in front of an origin server and ensures that **no client ever communicates directly with that origin server**.
 
 Once again, let’s illustrate by naming the computers involved:
 
@@ -66,14 +66,35 @@ Typically all requests from **D** would go directly to **F**, and **F** would se
 
 Below we **outline** some of the **benefits** of a **reverse proxy**:
 
-- **Load balancing**: Means **distribution** of **incoming** traffic among a pool of **different servers**, all these servers will handle requests for the **same site**. A **reverse proxy** can provide a load balancing solution to **prevent** any single server from becoming **overloaded**. In the event that a server fails completely, other servers can step up to handle the traffic.
+- **Load balancing**: This means the **distribution** of **incoming** traffic among a pool of **different servers**, all these servers will handle requests for the **same site**. A **reverse proxy** can provide a load balancing solution to **prevent** any single server from becoming **overloaded**. In the event that a server fails completely, other servers can step up to handle the traffic.
 
-- **Protection from attacks**:  With a **reverse proxy** in place, a web site or service **never** needs to **reveal** the **IP address** of their origin server(s). This makes it much **harder** for attackers to **leverage** a targeted attack against them, such as a **DDoS** attack.
+- **Protection from attacks**:  With a **reverse proxy** in place, a web site or service **never** needs to **reveal** the **IP address** of their origin server(s). This makes it much **harder** for attackers to **launch** a targeted attack against them, such as a **DDoS** attack.
 
 - **Global Server Load Balancing (GSLB)**: In this form of load balancing, a website can be distributed on several servers around the **globe** and the reverse proxy will send clients to the server that’s **geographically closest** to them. This **decreases** the **distances** that requests and responses need to travel, **minimizing** load times.
 
 - **Caching**: A reverse proxy can also **cache content**, resulting in **faster** performance. 
 
+
+<br />
+<br />
+
+# 4. How to implement a reverse proxy? <a id="implementation"></a>
+
+A common way to implement a reverse proxy is to use web server software such as **Nginx**, **HAProxy** or **Apache HTTP Server**. Another option is to use a **CDN** or cloud service, such as Cloudflare, which provides a reverse proxy without you having to run it yourself.
+
+A minimal **Nginx** example, which forwards all requests to an application running on port `3000` :
+
+```nginx
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
 
 <br />
 

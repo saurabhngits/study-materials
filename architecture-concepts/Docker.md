@@ -2,7 +2,7 @@
 >
 > *[1. What is Docker?](#what_is_docker)* <br />
 > *[2. Difference Between Docker and Virtual Machine](#docker_vs_vm)* <br />
-> *[3. How Docker Works?](#how_docker_works)* <br />
+> *[3. How Does Docker Work?](#how_docker_works)* <br />
 > *[4. Docker Architecture](#docker_architecture)* <br />
 > *[5. Advanced Docker Components](#advanced_docker_components)* <br />
 > *[6. Additional Notes (Docker by Mosh)](#docker_by_mosh)* <br />
@@ -13,7 +13,7 @@
 
 # 1. What is Docker? <a id="what_is_docker"></a>
 
-**Docker** is an OS virtualized software platform that allows IT organizations to easily create, deploy, and run applications in **Docker containers**, which have all the dependencies within them.
+**Docker** is a software platform based on **OS-level virtualization** that allows IT organizations to easily create, deploy, and run applications in **Docker containers**, which have all the dependencies within them.
 
 The **container** itself is really just a very lightweight package that has all the instructions and dependencies such as frameworks, libraries, and bins within it. The container itself can be moved from one environment to another very easily.
 
@@ -28,14 +28,14 @@ You can use Docker in multiple stages of your DevOps cycle, but it is especially
 
 <br />
 
-Unlike **Hypervisors**, which are used for creating VMs (Virtual Machines), virtualization in Docker is performed at the **system level**, also called **Docker containers**.
+Unlike **Hypervisors**, which are used for creating VMs (Virtual Machines), virtualization in Docker is performed at the **operating system level**, using **Docker containers**.
 
-Docker containers run on top of the host's Operating System. This helps improve efficiency and security. Moreover, we can run more containers on the same infrastructure than we can run Virtual Machines because containers use fewer resources.
+Docker containers run on top of the host's Operating System. This helps improve efficiency. Containers are isolated from each other, but because they share the host's kernel, Virtual Machines generally provide **stronger isolation**. Moreover, we can run more containers on the same infrastructure than we can run Virtual Machines because containers use fewer resources.
 
 <br />
 <br />
 
-# 3. How Docker Works? <a id="how_docker_works"></a>
+# 3. How Does Docker Work? <a id="how_docker_works"></a>
 
 Docker works via a **Docker Engine** that is composed of two key elements: a **server** and a **client**, and they communicate via **REST API**.
 
@@ -60,17 +60,19 @@ Docker is a **client-server** type of application, which means we have clients w
 
 ## Docker Image
 
-A **Docker image** is a template that contains instructions to build a Docker container. That template is written in a language called **YAML** (Yet Another Markup Language). The Docker image is built and then hosted as a file in the Docker registry.
+A **Docker image** is a read-only template used to create a Docker container. The instructions to build an image are written in a text file called a **`Dockerfile`**, which has its own syntax (YAML is used for Docker Compose, not for images). Once built, the image can be stored in a Docker registry.
 
-A Docker image has several key **layers**, and each layer depends on the layer below it. Image layers are created by executing each command in the `Dockerfile` and are in **read-only** format. You start with your **base layer**, which typically has your base image and base operating system, and then you have layers of dependencies above that.
+A Docker image has several key **layers**, and each layer depends on the layer below it. Image layers are created from the instructions in the `Dockerfile` and are **read-only**. Instructions that change files (`RUN`, `COPY`, `ADD`) create filesystem layers, while others such as `CMD` only add metadata. You start with your **base layer**, which typically has your base image and base operating system, and then you have layers of dependencies above that.
 
 <br />
 
 ![Docker Image Layers](./images/docker_img_2.jpeg "Docker Image Layers")
 
+**Note** : The image above shows `PULL . /file`, but `PULL` is not a Dockerfile instruction. The correct instruction to add files is `COPY . /file`. Also, `RUN` executes a command while building the **image**, not the container.
+
 <br />
 
-What's interesting is that if you delete a layer, the layer above it will also get deleted. The main base image itself cannot be modified — once you've copied the image, you can modify it locally, but you can never modify the actual base image.
+What's interesting is that if a layer changes, that layer and all the layers above it have to be **rebuilt**. An existing image itself cannot be modified: your changes go into new layers on top of it, which form a new image.
 
 <br />
 
@@ -84,23 +86,25 @@ The **Docker registry** is where you host various types of images and distribute
 
 The **Docker container** is an executable package of an application and its dependencies. It provides all the instructions for the solution you're looking to run. It is lightweight due to built-in structural efficiency and is inherently portable.
 
-Even when running a container, it is isolated from host OS security or unique setups, unlike a non-containerized environment. Memory in a Docker environment can be shared across multiple containers, unlike a Virtual Machine which reserves a fixed amount of memory for each environment.
+A running container is isolated from the unique setup of the host, unlike a non-containerized environment. However, it still shares the host's **kernel**, so the security of the host matters. Containers share the host's memory and use only what they need (limits can be set), whereas a Virtual Machine is typically allocated a defined amount of memory.
 
-The container is built using Docker images, and the command to run those images is `run`.
+The container is built using Docker images, and the command to create and start a container from an image is `docker run`.
 
 <br />
 
 ![Docker Container Run Flow](./images/docker_img_3.jpeg "Docker Container Run Flow")
 
+**Note** : The folder in the image above is labelled "Read-only", but the container layer is **read-write**, as its text says. Also, the command is lowercase : `docker`.
+
 <br />
 
-Consider a basic example of the Docker `run` command for starting a single container called `redis`:
+Consider a basic example of the Docker `run` command for starting a single container from the `redis` image:
 
 ```bash
-$ docker run redis
+docker run redis
 ```
 
-If you don't have the `redis` image installed locally, it will be pulled from the registry. After this, the new Docker container `redis` will be available within your environment so you can start using it.
+If you don't have the `redis` image installed locally, it will be pulled from the registry. After this, a new container is created and started, so you can start using it. Docker gives the container a random name unless you set one with `--name`.
 
 <br />
 <br />
@@ -109,7 +113,7 @@ If you don't have the `redis` image installed locally, it will be pulled from th
 
 ## 1. Docker Compose
 
-`docker-compose` is designed for running **multiple containers as a single service**. It does so by running each container in isolation while allowing the containers to interact with one another. Compose environments are written using **YAML**.
+**Docker Compose** (`docker compose`, formerly `docker-compose`) is designed for running **multiple containers as a single service**. It does so by running each container in isolation while allowing the containers to interact with one another. Compose environments are written using **YAML**.
 
 **Example use case:** If you are running an Apache server with a database and need to spin up additional containers for additional services without starting each one separately, you can define them together using Docker Compose.
 
@@ -172,7 +176,7 @@ Unlike a Virtual Machine, a container does not have a full-blown operating syste
 Every operating system has its own kernel with different APIs, which affects which containers can run on each OS:
 
 - **Linux**: Can only run **Linux containers** natively.
-- **Windows**: Can run both **Linux and Windows containers** (Windows 10+ ships with a custom-built Linux kernel).
+- **Windows**: Can run both **Linux and Windows containers** (Linux containers run on a real Linux kernel provided by WSL 2 or a Hyper-V virtual machine).
 - **macOS**: Has its own kernel that does not have native support for container applications, so Docker on Mac uses a **lightweight Linux Virtual Machine** to run Linux containers.
 
 <br />
