@@ -9,10 +9,27 @@
 3. [Reverse Proxy](./architecture-concepts/Reverse_proxy.md)
 4. [System Design](./architecture-concepts/System_Design.md)
 5. [RabbitMQ](./architecture-concepts/RabbitMQ.md)
+6. [Microservices Architecture](./architecture-concepts/Microservices.md)
+
+### Git
+
+1. [Git](./git/Git.md)
+
+### JavaScript
+
+1. [JavaScript](./javascript/JavaScript.md)
 
 ### MongoDB
 
 1. [Introduction to MongoDB & Mongoose](./MongoDB/Introduction_To_MongoDB.md)
+
+### Node.js
+
+1. [Node.js](./node-js/Node-JS.md)
+
+### Oracle DB
+
+1. [Oracle DB](./oracledb/Oracle.md)
 
 ### TypeScript
 
