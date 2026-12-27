@@ -8,6 +8,7 @@
 2. [Docker](./architecture-concepts/Docker.md)
 3. [Reverse Proxy](./architecture-concepts/Reverse_proxy.md)
 4. [System Design](./architecture-concepts/System_Design.md)
+5. [RabbitMQ](./architecture-concepts/RabbitMQ.md)
 
 ### MongoDB
 
